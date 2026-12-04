@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماماچت - پشتیبان هوشمند مادر و نوزاد</title>
+    <!-- Tailwind CSS برای طراحی زیبا و سریع -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- کتابخانه مینی‌اپ تلگرام -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- فونت وزیرمتن -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Vazirmatn', sans-serif; }
+    </style>
+</head>
+<body class="bg-pink-50 min-h-screen flex flex-col">
+
+    <!-- هدر مینی‌اپ -->
+    <header class="bg-pink-600 text-white p-4 shadow-md flex items-center justify-between fixed top-0 left-0 right-0 z-10">
+        <div class="flex items-center space-x-3 space-x-reverse">
+            <div class="w-10 h-10 bg-white text-pink-600 rounded-full flex items-center justify-center font-bold text-lg shadow">🌸</div>
+            <div>
+                <h1 class="font-bold text-base">ماماچت (MamaChat)</h1>
+                <p class="text-xs text-pink-100">پشتیبان سلامت مادر و نوزاد</p>
+            </div>
+        </div>
+        <span id="username" class="text-xs bg-pink-700 px-3 py-1 rounded-full">کاربر گرامی</span>
+    </header>
+
+    <!-- بخش پیام‌ها (چت‌باکس) -->
+    <main id="chat-box" class="flex-1 p-4 pt-20 pb-24 overflow-y-auto max-w-2xl w-full mx-auto flex flex-col space-y-3">
+        <!-- پیام خوش‌آمدگویی هوش مصنوعی -->
+        <div class="flex items-start space-x-2 space-x-reverse">
+            <div class="w-8 h-8 bg-pink-600 text-white rounded-full flex items-center justify-center text-sm flex-shrink-0 shadow">🤖</div>
+            <div class="bg-white p-3 rounded-2xl shadow-sm text-gray-800 text-sm max-w-[85%] leading-relaxed border border-pink-100">
+                سلام مادر عزیز! 🌸 من <strong>ماماچت</strong> هستم. اینجا هستم تا در زمینه مراقبت از نوزاد، تغذیه، و آرامش روان پس از زایمان به صورت شبانه‌روزی همراه شما باشم. هر سوالی دارید بپرسید!
+            </div>
+        </div>
+    </main>
+
+    <!-- نوار ارسال پیام -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 shadow-lg">
+        <form id="chat-form" class="max-w-2xl mx-auto flex gap-2">
+            <input type="text" id="user-input" placeholder="سوال خود را اینجا بنویسید..." class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-pink-500 bg-gray-50">
+            <button type="submit" class="bg-pink-600 text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-pink-700 transition shadow">ارسال</button>
+        </form>
+    </footer>
+
+    <script>
+        // اتصال به محیط تلگرام
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            document.getElementById('username').innerText = tg.initDataUnsafe.user.first_name || 'مادر عزیز';
+        }
+
+        const chatBox = document.getElementById('chat-box');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if(!text) return;
+
+            // نمایش پیام کاربر
+            const userMsgDiv = document.createElement('div');
+            userMsgDiv.className = 'flex items-start space-x-2 space-x-reverse justify-end';
+            userMsgDiv.innerHTML = `<div class="bg-pink-600 text-white p-3 rounded-2xl shadow-sm text-sm max-w-[85%] leading-relaxed">${text}</div>`;
+            chatBox.appendChild(userMsgDiv);
+            userInput.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // شبیه‌سازی پاسخ هوش مصنوعی (در نسخه نهایی به API هوش مصنوعی وصل می‌شود)
+            setTimeout(() => {
+                const botMsgDiv = document.createElement('div');
+                botMsgDiv.className = 'flex items-start space-x-2 space-x-reverse';
+                botMsgDiv.innerHTML = `<div class="w-8 h-8 bg-pink-600 text-white rounded-full flex items-center justify-center text-sm flex-shrink-0 shadow">🤖</div>
+                <div class="bg-white p-3 rounded-2xl shadow-sm text-gray-800 text-sm max-w-[85%] leading-relaxed border border-pink-100">
+                    پاسخ به سوال شما درباره «${text}»: در هفته‌های اول پس از زایمان، استراحت کافی و حمایت عاطفی نقش کلیدی دارد. به‌زودی با اتصال کامل به هوش مصنوعی، پاسخ‌های تخصصی و جامع‌تری در اختیارتان قرار می‌دهم. 💖
+                </div>`;
+                chatBox.appendChild(botMsgDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
